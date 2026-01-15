@@ -1,0 +1,9 @@
+"use server"
+import DbConnect from '@/lib/db'
+import groceryModel, { IGrocery } from '@/models/grocery.model'
+
+export const getGroceries = async () => {
+  await DbConnect()
+  const groceries: IGrocery[] | null = await groceryModel.find({}).lean()
+  return groceries
+}

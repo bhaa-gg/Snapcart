@@ -1,0 +1,72 @@
+import { OrderStatus, PaymentMethods, Units } from '@/lib/constants'
+import mongoose, { Document, model, Schema } from 'mongoose'
+
+export interface IOrder extends Document {
+  user: mongoose.Types.ObjectId
+  items: [
+    {
+      grocery: mongoose.Types.ObjectId
+      name: string
+      unit: Units
+      image?: string
+      quantity: number
+      price: string
+    },
+  ]
+  totalAmount: number
+  paymentMethod: PaymentMethods
+  address: {
+    fullName: string
+    mobile: string
+    city: string
+    state: string
+    pinCode: string
+    fullAddress: string
+    lat?: number
+    lng?: number
+  }
+  status: OrderStatus
+}
+
+const OrderSchema = new Schema<IOrder>(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    items: [
+      {
+        grocery: { type: Schema.Types.ObjectId, ref: 'Grocery', required: true },
+        quantity: { type: Number, required: true },
+        name: { type: String, required: true },
+        unit: { type: String, required: true, enum: Object.values(Units) },
+        image: { type: String, required: false },
+        price: { type: String, required: true },
+      },
+    ],
+    totalAmount: { type: Number, required: true },
+    paymentMethod: {
+      type: String,
+      required: true,
+      enum: Object.values(PaymentMethods),
+      default: PaymentMethods.COD,
+    },
+    address: {
+      fullName: { type: String, required: true },
+      mobile: { type: String, required: true },
+      city: { type: String, required: true },
+      state: { type: String, required: true },
+      pinCode: { type: String, required: true },
+      fullAddress: { type: String, required: true },
+      lat: { type: Number },
+      lng: { type: Number },
+    },
+    status: {
+      type: String,
+      required: true,
+      enum: Object.values(OrderStatus),
+      default: OrderStatus.PENDING,
+    },
+  },
+  { timestamps: true, versionKey: false },
+)
+
+const OrderModel = mongoose.models.Order || model<IOrder>('Order', OrderSchema)
+export default OrderModel
