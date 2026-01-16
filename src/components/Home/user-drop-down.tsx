@@ -56,7 +56,7 @@ export function UserDropDown({ user }: UserDropDownProps) {
           {user.role !== Roles.ADMIN && (
             <>
               <DropdownMenuItem className="hover:bg-primary/20 transition-all">
-                <Link href="/order" className="flex items-center gap-2 w-full">
+                <Link href="/user/my-orders" className="flex items-center gap-2 w-full">
                   <Package className="size-5 text-primary" />
                   My Orders
                 </Link>

@@ -13,8 +13,7 @@ export default async function Home() {
   await DbConnect()
   const session = await auth()
   const user: IUser | null = await UserModel.findOne({ email: session?.user?.email })
- 
-  
+
   if (!user) return redirect('/login')
   const InComplete = !user.mobile || !user.role || (!user.mobile && user.role == Roles.USER)
   if (InComplete) return <EditRoleMobile />
@@ -26,9 +25,7 @@ export default async function Home() {
         {user.role == Roles.USER ? (
           <UserDashBoard />
         ) : user.role == Roles.ADMIN ? (
-          
-          <UserDashBoard />
-          // <AdminDashBoard />
+          <AdminDashBoard />
         ) : (
           <DeliveryBoy />
         )}

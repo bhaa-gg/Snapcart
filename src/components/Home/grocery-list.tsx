@@ -7,11 +7,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AddToCart, RemoveFromCart, UpdateQuantity } from '@/redux/slices/cart.slice'
 import { toast } from 'sonner'
 import { RootState } from '@/redux/store'
+import { GrocerySkeleton } from '../Grocery/grocery-skeleton'
 
 const GroceryList = () => {
   const { data: groceries, isError, isLoading } = useGroceries()
   const dispatch = useDispatch()
-  const { cartData   } = useSelector((state: RootState) => state.cart)
+  const { cartData } = useSelector((state: RootState) => state.cart)
 
   const OnUpdateQuantity = (id: string, num: number) => {
     if (num == 0) {
@@ -33,9 +34,15 @@ const GroceryList = () => {
   }
 
   if (isLoading) {
-    return <div>Loading...</div>
+    return (
+      <div className="w-[90%] md:w-[80%] mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4  gap-6">
+        {[...Array(8)].map((_, i) => (
+          <GrocerySkeleton key={i} />
+        ))}
+      </div>
+    )
   }
-  if (!groceries || !groceries.length || isError) {
+  if (!groceries || !groceries?.length || isError) {
     return <div> No groceries found</div>
   }
   return (
@@ -44,8 +51,8 @@ const GroceryList = () => {
         Popular Grocery Items
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4  gap-6">
-        {groceries.length > 0 &&
-          groceries.map((grocery) => (
+        {groceries?.length > 0 &&
+          groceries?.map((grocery) => (
             <GroceryItemCard
               onAddToCart={addToCart}
               OnUpdateQuantity={OnUpdateQuantity}

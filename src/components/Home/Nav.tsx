@@ -96,7 +96,7 @@ const Nav = ({ user }: NavProps) => {
                 View Grocery
               </Link>
               <Link
-                href=""
+                href="/admin/manage-orders"
                 className="
               flex items-center gap-2 text-primary px-4 py-2 font-semibold rounded-full transition-all
               hover:bg-yellow-100 dark:hover:bg-yellow-800 bg-white dark:bg-zinc-800

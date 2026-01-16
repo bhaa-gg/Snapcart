@@ -207,14 +207,14 @@ const CartPage = () => {
               <div className="flex justify-between text-lg">
                 <span>Subtotal</span>
                 <span className="text-yellow-700 dark:text-yellow-400 font-semibold">
-                  {subTotal}
+                  $ {subTotal}
                 </span>
               </div>
 
               <div className="flex justify-between text-lg">
                 <span>Delivery Fee</span>
                 <span className="text-yellow-700 dark:text-yellow-400 font-semibold">
-                  {deliveryFee}
+                  $ {deliveryFee}
                 </span>
               </div>
 
@@ -222,7 +222,7 @@ const CartPage = () => {
 
               <div className="flex justify-between text-lg font-bold">
                 <span>Final Total</span>
-                <span className="text-yellow-700 dark:text-yellow-400">{finalTotal}</span>
+                <span className="text-yellow-700 dark:text-yellow-400">$ {finalTotal}</span>
               </div>
             </div>
 

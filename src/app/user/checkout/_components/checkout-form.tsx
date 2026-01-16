@@ -34,7 +34,6 @@ import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
 const CheckoutForm = () => {
-  
   const [isPending, startTransition] = useTransition()
   const [SearchQuery, setSearchQuery] = useState<string>('')
 
@@ -131,7 +130,44 @@ const CheckoutForm = () => {
         toast.error(JSON.stringify(err.response.data.errors), { position: 'top-center' })
       })
   }
-  const onSubmitOnline = (data: IUserCheckSchema) => {}
+  const onSubmitOnline = async (data: IUserCheckSchema) => {
+    if (!cartData.length) {
+      toast.error('Your cart is empty!', { position: 'top-center' })
+      return
+    }
+    await axios
+      .post('/api/user/payment', {
+        userId: userData?._id,
+        items: cartData.map((item) => ({
+          grocery: item._id,
+          quantity: item.quantity,
+          name: item.name,
+          unit: item.unit,
+          image: item.image,
+          price: item.price,
+        })),
+        totalAmount: finalTotal,
+        paymentMethod: data.paymentMethod,
+        address: {
+          fullName: data.fullName,
+          mobile: data.mobile,
+          city: data.city,
+          state: data.state,
+          pinCode: data.pinCode,
+          fullAddress: data.fullAddress,
+          lat: data.lat,
+          lng: data.lng,
+        },
+      })
+      .then((res) => {
+        console.log('Order Placed:', res.data)
+        window.location.href = res.data.url
+      })
+      .catch((err) => {
+        console.log('Error in placing order:', err)
+        // toast.error(JSON.stringify(err.response.data.errors), { position: 'top-center' })
+      })
+  }
   const onSubmit: SubmitHandler<IUserCheckSchema> = (data: IUserCheckSchema) => {
     console.log('Form Data:', data)
     if (data.paymentMethod === PaymentMethods.COD) {

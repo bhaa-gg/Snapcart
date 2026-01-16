@@ -1,18 +1,18 @@
 import { OrderStatus, PaymentMethods, Units } from '@/lib/constants'
 import mongoose, { Document, model, Schema } from 'mongoose'
 
+export interface IOrderItem {
+  grocery: mongoose.Types.ObjectId
+  name: string
+  unit: Units
+  image?: string
+  quantity: number
+  price: string
+}
+
 export interface IOrder extends Document {
   user: mongoose.Types.ObjectId
-  items: [
-    {
-      grocery: mongoose.Types.ObjectId
-      name: string
-      unit: Units
-      image?: string
-      quantity: number
-      price: string
-    },
-  ]
+  items: IOrderItem[]
   totalAmount: number
   paymentMethod: PaymentMethods
   address: {
@@ -26,6 +26,8 @@ export interface IOrder extends Document {
     lng?: number
   }
   status: OrderStatus
+  IsPaid: boolean
+  createdAt: Date
 }
 
 const OrderSchema = new Schema<IOrder>(
@@ -41,7 +43,9 @@ const OrderSchema = new Schema<IOrder>(
         price: { type: String, required: true },
       },
     ],
+
     totalAmount: { type: Number, required: true },
+    IsPaid: { type: Boolean, default: false },
     paymentMethod: {
       type: String,
       required: true,

@@ -27,6 +27,7 @@ export enum OrderStatus {
   DELIVERED = 'delivered',
   OUTFORDELIVERY = 'out of delivery',
   CANCELLED = 'cancelled',
+  COMPLETED = 'completed',
 }
 
 export enum Units {
