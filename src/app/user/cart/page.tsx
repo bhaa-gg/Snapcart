@@ -1,20 +1,23 @@
 'use client'
 import { ArrowLeft, Minus, Plus, ShoppingBasket, Trash2 } from 'lucide-react'
 import Link from 'next/link'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/redux/store'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { RemoveFromCart, UpdateQuantity } from '@/redux/slices/cart.slice'
+import { InitCart, RemoveFromCart, syncCartUpdate, UpdateQuantity } from '@/redux/slices/cart.slice'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import { useCart } from '@/services/cart/useCartQueries'
 
 const CartPage = () => {
   const { cartData, subTotal, deliveryFee, finalTotal } = useSelector(
     (state: RootState) => state.cart,
   )
+  const { data } = useCart()
+
   const router = useRouter()
   const dispatch = useDispatch()
   const OnUpdateQuantity = (id: string, num: number) => {
@@ -24,7 +27,21 @@ const CartPage = () => {
     } else {
       dispatch(UpdateQuantity({ id, num }))
     }
+    dispatch(syncCartUpdate())
   }
+
+  useEffect(() => {
+    if (data ) {
+      dispatch(
+        InitCart({
+          cartData: data?.cartData,
+          subTotal: data?.subTotal,
+          finalTotal: data?.finalTotal,
+          deliveryFee: data?.deliveryFee,
+        }),
+      )
+    }
+  }, [data])
   return (
     <main
       className="

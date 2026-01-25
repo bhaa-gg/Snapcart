@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Roles } from '@/lib/constants'
 import { UserCog, User, Bike, ArrowRight } from 'lucide-react'
@@ -26,7 +26,8 @@ const EditRoleMobile = () => {
     resolver: zodResolver(EditRoleMobileSchema),
     defaultValues: EditRoleMobileSchemaDefaultValues,
   })
-  const roles = [
+
+  const [roles, setRoles] = useState([
     {
       id: Roles.ADMIN,
       label: 'Admin',
@@ -42,13 +43,13 @@ const EditRoleMobile = () => {
       label: 'Delivery Boy',
       icon: Bike,
     },
-  ]
+  ])
 
   const handleSubmit: SubmitHandler<IEditRoleMobileSchema> = async (data) => {
     try {
       await axios
         .post('/api/user/edit-role-mobile', data)
-        .then(async(res) => {
+        .then(async (res) => {
           if (res.status == 200) {
             toast.success(res.data.message, { position: 'top-center' })
             await update({
@@ -65,6 +66,23 @@ const EditRoleMobile = () => {
       toast.error('Something went wrong', { position: 'top-center' })
     }
   }
+
+  const checkAdminExist = async () => {
+    await axios
+      .get('/api/check-for-admin')
+      .then((res) => {
+        if (res.data.adminExist) {
+          setRoles(roles.filter((role) => role.id !== Roles.ADMIN))
+        }
+      })
+      .catch((err) => {
+        console.log(err)
+      })
+  }
+
+  useEffect(() => {
+    checkAdminExist()
+  }, [])
 
   return (
     <div className="flex w-full p-6 min-h-screen flex-col  text-foreground">

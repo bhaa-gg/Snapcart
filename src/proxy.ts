@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 import type { NextRequest } from 'next/server'
 import { Roles } from './lib/constants'
+import { auth } from './auth'
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -24,19 +25,15 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
-  const token = await getToken({
-    req,
-    secret: process.env.AUTH_SECRET,
-  })
+  
+  const session = await auth()
 
-  if (!token) {
+  if (!session) {
     const loginUrl = new URL('/login', req.url)
     loginUrl.searchParams.set('callbackUrl', req.url)
     return NextResponse.redirect(loginUrl)
   }
-  const role = token.role
-  // console.log({ role })
-  
+  const role = session.user?.role
 
   if (pathname.includes('/user') && role !== Roles.USER)
     return NextResponse.redirect(new URL('/unauthorized', req.url))

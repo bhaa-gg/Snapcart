@@ -1,46 +1,48 @@
 'use client'
-
-import * as React from 'react'
-import { Laptop, Moon, MoonIcon, Star, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { Moon, Sun } from 'lucide-react'
+import { motion } from 'framer-motion';
+const ThemeToggle = () => {
+  const { theme, setTheme } = useTheme()
 
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  const toggleTheme = () => {
+    if (theme === 'dark') {
+      setTheme('light')
+    } else {
+      setTheme('dark')
+    }
+  }
 
-export function ModeToggle() {
-  const { setTheme, theme } = useTheme()
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon">
-          <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-          <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme('light')}>
-          <Sun className="mr-2 size-4" />
-          Light
-          {theme == 'light' && <Star className='ms-2 size-3' />}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('dark')}>
-          <MoonIcon className="mr-2 size-4" />
-          Dark
-          {theme == 'dark' && <Star className='ms-2 size-3' />}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('system')}>
-          <Laptop className="mr-2 size-4" />
-          System
-          {theme == 'system' && <Star className='ms-2 size-3' />}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <motion.button
+      whileTap={{rotate:360}}
+      onClick={toggleTheme}
+      className="fixed cursor-pointer bottom-6 right-6 z-50 p-3 rounded-full bg-card border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 group"
+      aria-label={isDark ? 'Light Mode' : 'Dark Mode'}
+    >
+      <div className="relative w-6 h-6">
+        <Sun
+          className={`absolute inset-0 h-6 w-6 text-amber-500 transition-all duration-300 ${
+            isDark ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'
+          }`}
+        />
+        <Moon
+          className={`absolute inset-0 h-6 w-6 text-primary transition-all duration-300 ${
+            isDark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-0'
+          }`}
+        />
+      </div>
+
+      {/* تلميح عند التحويم */}
+      {/* <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-popover border border-border text-popover-foreground text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none">
+        {isDark ? 'Light Mode' : 'Dark Mode'}
+      </span> */}
+    </motion.button>
   )
 }
+
+export default ThemeToggle

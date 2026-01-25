@@ -1,5 +1,6 @@
 import { OrderStatus, PaymentMethods, Units } from '@/lib/constants'
 import mongoose, { Document, model, Schema } from 'mongoose'
+import { IUser } from './user.model'
 
 export interface IOrderItem {
   grocery: mongoose.Types.ObjectId
@@ -11,7 +12,7 @@ export interface IOrderItem {
 }
 
 export interface IOrder extends Document {
-  user: mongoose.Types.ObjectId
+  user: IUser
   items: IOrderItem[]
   totalAmount: number
   paymentMethod: PaymentMethods
@@ -25,9 +26,14 @@ export interface IOrder extends Document {
     lat?: number
     lng?: number
   }
+  assignedDeliveryBoy?: IUser
+  assignment?: mongoose.Types.ObjectId
   status: OrderStatus
   IsPaid: boolean
   createdAt: Date
+  deliveryOpt?: string | null
+  deliveryOptVerification: boolean
+  deliveredAt: Date
 }
 
 const OrderSchema = new Schema<IOrder>(
@@ -68,6 +74,11 @@ const OrderSchema = new Schema<IOrder>(
       enum: Object.values(OrderStatus),
       default: OrderStatus.PENDING,
     },
+    assignment: { type: Schema.Types.ObjectId, ref: 'DeliveryAssignment', default: null },
+    assignedDeliveryBoy: { type: Schema.Types.ObjectId, ref: 'User' },
+    deliveryOpt: { type: String, default: null },
+    deliveryOptVerification: { type: Boolean, default: false },
+    deliveredAt: { type: Date },
   },
   { timestamps: true, versionKey: false },
 )

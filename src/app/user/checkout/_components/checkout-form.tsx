@@ -17,7 +17,7 @@ import {
 import React, { useEffect, useState, useTransition } from 'react'
 import ControlledInput from '@/components/ui/controlled-input'
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/redux/store'
 import {
   IUserCheckSchema,
@@ -25,22 +25,34 @@ import {
   UserCheckSchemaDefaultValues,
 } from '@/lib/schemas/user.schema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import MapView from '@/components/ui/map-view'
-import { OpenStreetMapProvider } from 'leaflet-geosearch'
+
+import dynamic from 'next/dynamic'
+const MapView = dynamic(() => import('@/components/ui/map-view'), { ssr: false })
+
 import { motion } from 'framer-motion'
 import { PaymentMethods } from '@/lib/constants'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+import { InitCart, ResetCart, syncCartUpdate } from '@/redux/slices/cart.slice'
+import { useCart } from '@/services/cart/useCartQueries'
 
 const CheckoutForm = () => {
   const [isPending, startTransition] = useTransition()
   const [SearchQuery, setSearchQuery] = useState<string>('')
+  const queryClient = useQueryClient()
+
+  const dispatch = useDispatch()
+  const [isPendingLocation, startTransitionLocation] = useTransition()
 
   const { userData } = useSelector((state: RootState) => state.user)
   const { cartData, subTotal, finalTotal, deliveryFee } = useSelector(
     (state: RootState) => state.cart,
   )
+
+  const { data } = useCart()
+
   const router = useRouter()
 
   const form = useForm({
@@ -65,6 +77,7 @@ const CheckoutForm = () => {
   const handleSearch = () => {
     if (SearchQuery.trim() === '') return
     startTransition(async () => {
+      const { OpenStreetMapProvider } = await import('leaflet-geosearch')
       const provider = new OpenStreetMapProvider()
       const results = await provider.search({ query: SearchQuery })
       if (results.length === 0) return
@@ -73,23 +86,27 @@ const CheckoutForm = () => {
     })
   }
   const getMyLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords
-          form.setValue('lat', latitude ?? 0)
-          form.setValue('lng', longitude ?? 0)
-        },
-        (err) => {
-          console.log('Error getting location:', err.message)
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0,
-        },
-      )
-    }
+    startTransitionLocation(() => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords
+            form.setValue('lat', latitude ?? 0)
+            form.setValue('lng', longitude ?? 0)
+          },
+          (err) => {
+            toast.error('Error getting location : ' + err.message + ' please enable location', {
+              position: 'top-center',
+            })
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0,
+          },
+        )
+      }
+    })
   }
 
   const onSubmitCod = async (data: IUserCheckSchema) => {
@@ -123,6 +140,7 @@ const CheckoutForm = () => {
       })
       .then((res) => {
         console.log('Order Placed:', res.data)
+        onSuccessCheckout()
         router.push('/user/order-success')
       })
       .catch((err) => {
@@ -161,7 +179,10 @@ const CheckoutForm = () => {
       })
       .then((res) => {
         console.log('Order Placed:', res.data)
-        window.location.href = res.data.url
+        onSuccessCheckout()
+        if (window.location.href) {
+          window.location.href = res.data.url
+        }
       })
       .catch((err) => {
         console.log('Error in placing order:', err)
@@ -175,6 +196,12 @@ const CheckoutForm = () => {
     } else {
       onSubmitOnline(data)
     }
+    queryClient.invalidateQueries({ queryKey: ['orders'] })
+  }
+  const onSuccessCheckout = () => {
+    dispatch(ResetCart())
+
+    dispatch(syncCartUpdate())
   }
 
   // console.log({
@@ -189,6 +216,19 @@ const CheckoutForm = () => {
   useEffect(() => {
     getMyLocation()
   }, [])
+
+  useEffect(() => {
+    if (data) {
+      dispatch(
+        InitCart({
+          cartData: data?.cartData,
+          subTotal: data?.subTotal,
+          finalTotal: data?.finalTotal,
+          deliveryFee: data?.deliveryFee,
+        }),
+      )
+    }
+  }, [data])
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="grid md:grid-cols-2 gap-8">
@@ -275,6 +315,7 @@ const CheckoutForm = () => {
               </Button>
             </div>
 
+            <div className="sa">{isPendingLocation && 'Loading...'}</div>
             <div
               className="relative mt-6 h-80 border rounded-xl overflow-hidden shadow-inner
           border-gray-200 dark:border-zinc-700

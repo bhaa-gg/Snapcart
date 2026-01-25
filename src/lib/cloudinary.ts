@@ -27,3 +27,39 @@ export const UploadCloudinary = async (file: Blob): Promise<string | null> => {
     return null
   }
 }
+
+
+export const UploadCloudinaryNew = async (file: Blob, groceryId: string): Promise<string | null> => {
+  if (!file) return null
+
+  const arrayBuffer = await file.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+
+  return await new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: `${process.env.NEXT_PUBLIC_CLOUDINARY_FOLDER_NAME}/${groceryId}`,
+        overwrite: true,
+        resource_type: 'image',
+      },
+      (err, res) => {
+        if (err) return reject(err)
+        resolve(res?.secure_url ?? null)
+      },
+    )
+
+    uploadStream.end(buffer)
+  })
+
+
+
+}
+
+export const deleteGroceryImages = async (groceryId: string) => {
+  const folderPath = `snapcartProds/${groceryId}`
+
+  await cloudinary.api.delete_resources_by_prefix(folderPath)
+
+  await cloudinary.api.delete_folder(folderPath)
+}
+

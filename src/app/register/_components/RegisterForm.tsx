@@ -46,7 +46,7 @@ const RegisterForm = ({ setStep }: RegisterFormProps) => {
       transition={{ duration: 0.6, ease: 'easeOut' }}
       className="
     flex flex-col items-center justify-center min-h-screen text-center px-6 py-10 relative
-    bg-background text-foreground
+    text-foreground
   "
     >
       {/* Back Button */}

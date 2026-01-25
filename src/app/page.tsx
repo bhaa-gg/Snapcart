@@ -4,6 +4,8 @@ import DeliveryBoy from '@/components/Home/delivery-boy'
 import EditRoleMobile from '@/components/Home/edit-role-mobile'
 import Nav from '@/components/Home/Nav'
 import UserDashBoard from '@/components/Home/user-dash-board'
+import Footer from '@/components/ui/Footer'
+import GeoUpdater from '@/components/ui/geo-udapter'
 import { Roles } from '@/lib/constants'
 import DbConnect from '@/lib/db'
 import UserModel, { IUser } from '@/models/user.model'
@@ -21,15 +23,17 @@ export default async function Home() {
   return (
     <>
       <Nav user={user} />
+      <GeoUpdater userId={user._id.toString()} />
       <div className="mt-24">
-        {user.role == Roles.USER ? (
+        {user.role === Roles.USER ? (
           <UserDashBoard />
-        ) : user.role == Roles.ADMIN ? (
+        ) : user.role === Roles.ADMIN ? (
           <AdminDashBoard />
         ) : (
           <DeliveryBoy />
         )}
       </div>
+      <Footer />
     </>
   )
 }

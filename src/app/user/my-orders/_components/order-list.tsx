@@ -1,14 +1,40 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { IOrder } from '@/models/order.model'
 import { PackageSearch } from 'lucide-react'
-import React from 'react'
+import React, { useEffect } from 'react'
 import OrderCard from './order-card'
 import { motion } from 'framer-motion'
 import { OrderSkeleton } from './order-skeleton'
 import { useOrders } from '@/services/orders/use-orders-queris'
+import { getSocket } from '@/lib/socket'
+import { useQueryClient } from '@tanstack/react-query'
 
 const OrderList = () => {
   const { data, isLoading } = useOrders()
+
+  const queryClient = useQueryClient()
+
+  useEffect((): any => {
+    const socket = getSocket()
+    socket?.on('order-status-update', (data: any) => {
+      const { orderId, status } = data
+      queryClient.setQueryData(['orders'], (oldData: any[] | undefined) => {
+        if (!oldData) return oldData
+        return oldData.map((o) => (o._id === orderId ? { ...o, status } : o))
+      })
+    })
+    socket?.on('order-assigned', ({ orderId, assignedDeliveryBoy }) => {
+      queryClient.setQueryData(['orders'], (oldData: any[] | undefined) => {
+        if (!oldData) return oldData
+        return oldData.map((o) => (o._id === orderId ? { ...o, assignedDeliveryBoy } : o))
+      })
+    })
+    return () => {
+      socket?.off('order-status-update')
+      socket?.off('order-assigned')
+    }
+  }, [])
 
   if (isLoading) {
     return (
@@ -21,6 +47,7 @@ const OrderList = () => {
       </div>
     )
   }
+
   return (
     <div>
       {!data?.length ? (

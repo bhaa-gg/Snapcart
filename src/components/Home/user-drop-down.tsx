@@ -23,8 +23,10 @@ export function UserDropDown({ user }: UserDropDownProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="cursor-pointer">
         <Avatar className="size-10">
-          <AvatarImage src={user.image ?? '/userPlaceholder.png'} />
-          <AvatarFallback>{user.name}</AvatarFallback>
+          <AvatarImage src={user.image ?? '/userPH.png'} />
+          <AvatarFallback className="font-semibold text-white border border-white bg-purple-600">
+            {user.name.charAt(0).toUpperCase()}
+          </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
 
@@ -39,10 +41,10 @@ export function UserDropDown({ user }: UserDropDownProps) {
         {/* User Info */}
         <div className="flex items-center gap-3 px-3 py-2">
           <Avatar className="size-10">
-            <AvatarImage src={user.image ?? '/userPlaceholder.png'} />
+            <AvatarImage src={user.image ?? '/userPH.png'} />
           </Avatar>
           <div>
-            <p className="text-foreground capitalize font-semibold">
+            <p className="text-foreground text-sm capitalize font-semibold">
               {user.name} ({user.role})
             </p>
             <p className="text-muted-foreground capitalize text-xs">{user.email}</p>
@@ -53,7 +55,7 @@ export function UserDropDown({ user }: UserDropDownProps) {
 
         {/* Menu Items */}
         <DropdownMenuGroup>
-          {user.role !== Roles.ADMIN && (
+          {user.role === Roles.USER && (
             <>
               <DropdownMenuItem className="hover:bg-primary/20 transition-all">
                 <Link href="/user/my-orders" className="flex items-center gap-2 w-full">

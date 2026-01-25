@@ -1,7 +1,8 @@
 import DbConnect from '@/lib/db'
+import emitEventHandler from '@/lib/emitEventHandler'
 import { OrderSchemaDb } from '@/lib/schemas/order.schema'
 import OrderModel from '@/models/order.model'
-import UserModel from '@/models/user.model'
+import UserModel, { IUser } from '@/models/user.model'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(req: NextRequest) {
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       )
     }
-    const user = await UserModel.findById(userId)
+    const user: IUser | null = await UserModel.findById(userId)
     if (!user) return NextResponse.json({ message: 'User not found' }, { status: 404 })
 
     const newOrder = await OrderModel.create({
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
       address,
       totalAmount,
     })
+    await emitEventHandler('new-order', newOrder)
     return NextResponse.json({ message: 'Order placed successfully', newOrder }, { status: 201 })
   } catch (error) {
     console.error(error)

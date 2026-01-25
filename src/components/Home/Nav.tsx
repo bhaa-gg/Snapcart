@@ -2,7 +2,7 @@
 import { IUser } from '@/models/user.model'
 import Link from 'next/link'
 import React from 'react'
-import { ModeToggle } from '../ui/mode-toggle'
+
 import SearchInput from './search-input'
 import { Boxes, ClipboardCheck, LogOut, Menu, PlusCircle, ShoppingCart } from 'lucide-react'
 import Image from 'next/image'
@@ -64,9 +64,11 @@ const Nav = ({ user }: NavProps) => {
           "
             >
               <ShoppingCart className="text-primary size-6" />
-              <span className="absolute -top-1 -right-1 bg-red-500 size-5 z-10 inline-flex items-center justify-center rounded-full text-xs font-semibold shadow leading-6 text-white">
-                {cartData.length ?? 0}
-              </span>
+              {!!cartData.length && (
+                <span className="absolute -top-1 -right-1 bg-red-500 size-5 z-10 inline-flex items-center justify-center rounded-full text-xs font-semibold shadow leading-6 text-white">
+                  {cartData.length ?? 0}
+                </span>
+              )}
             </Link>
           </>
         )}
@@ -74,7 +76,7 @@ const Nav = ({ user }: NavProps) => {
         {/* User Role: ADMIN */}
         {user.role === Roles.ADMIN && (
           <>
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden min-[850px]:flex items-center gap-4">
               <Link
                 href="admin/add-grocery"
                 className="
@@ -86,7 +88,7 @@ const Nav = ({ user }: NavProps) => {
                 Add Grocery
               </Link>
               <Link
-                href=""
+                href="admin/view-grocery"
                 className="
               flex items-center gap-2 text-primary px-4 py-2 font-semibold rounded-full transition-all
               hover:bg-yellow-100 dark:hover:bg-yellow-800 bg-white dark:bg-zinc-800
@@ -108,7 +110,7 @@ const Nav = ({ user }: NavProps) => {
             </div>
 
             {/* Mobile Sheet */}
-            <div className="md:hidden">
+            <div className="min-[850px]:hidden">
               <Sheet>
                 <SheetTrigger className="size-10 cursor-pointer bg-background dark:bg-slate-900 flex items-center justify-center rounded-full">
                   <Menu className="size-6 text-primary" />
@@ -153,7 +155,7 @@ const Nav = ({ user }: NavProps) => {
                         Add Grocery
                       </Link>
                       <Link
-                        href=""
+                        href="admin/view-grocery"
                         className="
                       flex items-center gap-2 text-white p-3 font-semibold rounded-lg transition-all
                       hover:bg-white/20 bg-white/10 dark:hover:bg-white/20
@@ -163,7 +165,7 @@ const Nav = ({ user }: NavProps) => {
                         View Grocery
                       </Link>
                       <Link
-                        href=""
+                        href="/admin/manage-orders"
                         className="
                       flex items-center gap-2 text-white p-3 font-semibold rounded-lg transition-all
                       hover:bg-white/20 bg-white/10 dark:hover:bg-white/20
@@ -194,7 +196,6 @@ const Nav = ({ user }: NavProps) => {
 
         {/* User Dropdown & Mode Toggle */}
         <UserDropDown user={user} />
-        <ModeToggle />
       </div>
     </div>
   )

@@ -19,7 +19,7 @@ const markerIcon = new Icon({
   iconAnchor: [20, 40],
 })
 
-const ChangeView = ({ lat, lng }: { lat: number; lng: number }) => {
+export const ChangeView = ({ lat, lng }: { lat: number; lng: number }) => {
   const map = useMap()
 
   useEffect(() => {

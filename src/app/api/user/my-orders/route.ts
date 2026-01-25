@@ -8,7 +8,9 @@ export async function GET() {
     await DbConnect()
     const session = await auth()
 
-    const orders = await OrderModel.find({ user: session?.user?.id.toString() }).populate('user')
+    const orders = await OrderModel.find({ user: session?.user?.id.toString() })
+      .populate('user assignedDeliveryBoy')
+      .sort({ createdAt: -1 })
     if (!orders || orders.length === 0) {
       return NextResponse.json({ message: 'No orders found', orders: [] }, { status: 404 })
     }

@@ -5,13 +5,13 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { Button } from '../ui/button'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
-import { ICart } from '@/redux/slices/cart.slice'
+import { ICart } from '@/models/cart.model'
 
 type GroceryItemCardProps = {
   grocery: IGrocery
   onAddToCart: (grocery: IGrocery) => void
   OnUpdateQuantity: (id: string, num: number) => void
-  cartItem?: ICart
+  cartItem?: ICart | undefined
 }
 const GroceryItemCard = ({
   grocery,

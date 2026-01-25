@@ -24,17 +24,20 @@ const ImageUploader = ({ files, onChange }: ImageUploaderProps) => {
       className="text-xs flex cursor-pointer  flex-col items-center justify-center gap-3 rounded-md border border-dashed border-dark-500 bg-dark-400 p-5"
     >
       <input {...getInputProps()} />
-      {files && files?.length > 0 ? (
+      {files && files[0] && files?.length > 0 ? (
         <div className="relative">
-          <Image
-            src={convertFileToUrl(files[0])}
-            width={1000}
-            height={1000}
-            alt="uploaded image"
-            className="max-h-[400px] rounded-2xl overflow-hidden object-cover"
-          />
+          {
+            <Image
+              src={typeof files[0] === 'string' ? files[0] : (convertFileToUrl(files[0]) ?? '')}
+              width={1000}
+              priority
+              height={1000}
+              alt="uploaded image"
+              className="max-h-[400px] rounded-2xl overflow-hidden object-cover"
+            />
+          }
           <button
-            className="absolute group cursor-pointer rounded-full transition-all hover:bg-white top-2 right-2"
+            className="absolute group cursor-pointer rounded-full transition-all bg-white top-2 right-2"
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             onClick={(e: any) => e.stopPropagation() || onChange([])}
           >

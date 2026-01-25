@@ -33,7 +33,7 @@ const Login = () => {
     })
       .then((res) => {
         console.log(res)
-        toast.error('login success', { position: 'top-center' })
+        toast.success('login success', { position: 'top-center' })
       })
       .catch((err) => {
         console.log(err)
@@ -46,7 +46,7 @@ const Login = () => {
     <div
       className="
         flex flex-col items-center justify-center min-h-screen text-center px-6 py-10 relative
-        bg-background text-foreground
+         text-foreground
       "
     >
       <motion.h1

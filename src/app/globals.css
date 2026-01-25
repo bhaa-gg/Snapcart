@@ -126,3 +126,43 @@ html {
     @apply bg-background text-foreground;
   }
 }
+
+/* ===== GLOBAL BEAUTIFUL SCROLLBAR ===== */
+
+/* Chrome / Edge / Safari */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #facc15; /* yellow-400 */
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #eab308; /* yellow-500 */
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #facc15 transparent;
+}
+
+/* Dark Mode */
+.dark *::-webkit-scrollbar-thumb {
+  background-color: #eab308;
+}
+
+.dark *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark *::-webkit-scrollbar-thumb {
+  background-color: #ca8a04; /* yellow-600 */
+}

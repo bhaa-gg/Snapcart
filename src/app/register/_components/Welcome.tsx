@@ -14,7 +14,7 @@ const Welcome = ({ setStep }: WelcomeProps) => {
     <div
       className="
     flex flex-col items-center justify-center min-h-screen text-center p-6
-    bg-background text-foreground
+     text-foreground
   "
     >
       <motion.div

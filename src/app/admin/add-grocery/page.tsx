@@ -25,6 +25,7 @@ import ImageUploader from '@/components/ui/image-uploader'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import axios from 'axios'
+import { useQueryClient } from '@tanstack/react-query'
 
 const AddGrocery = () => {
   const form = useForm<IGrocerySchemaUi>({
@@ -32,6 +33,7 @@ const AddGrocery = () => {
     defaultValues: GrocerySchemaUiDefaultValue,
     resolver: zodResolver(GrocerySchemaUi as any),
   })
+  const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<IGrocerySchemaUi> = async (data: IGrocerySchemaUi) => {
     const fromData = new FormData()
@@ -54,18 +56,20 @@ const AddGrocery = () => {
           unit: null as any,
           image: [],
         })
+        queryClient.invalidateQueries({ queryKey: ['groceries'] })
       })
       .catch((err) => {
         console.log({ err })
-        toast.error(JSON.stringify(err.response.data.errors), { position: 'top-center' })
+        toast.error(JSON.stringify(err.response.data.errors ?? 'Error In Add Item'), {
+          position: 'top-center',
+        })
       })
   }
   return (
     <div
       className="
     min-h-screen flex items-center justify-center py-16 px-4 relative
-    bg-gradient-to-br from-primary/10 to-white
-    dark:from-zinc-900 dark:to-zinc-950
+    bg-transparent
   "
     >
       <Link

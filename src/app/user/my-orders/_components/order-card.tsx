@@ -3,7 +3,7 @@ import { IOrder, IOrderItem } from '@/models/order.model'
 import React from 'react'
 import { motion } from 'framer-motion'
 import { OrderStatus, PaymentMethods } from '@/lib/constants'
-import { CreditCard, MapPin, Package, Truck } from 'lucide-react'
+import { CreditCard, MapPin, Package, Truck, UserCheck } from 'lucide-react'
 import {
   Accordion,
   AccordionContent,
@@ -11,12 +11,15 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import Image from 'next/image'
+import { Button } from '@/components/ui/button'
+import { useRouter } from 'next/navigation'
 
 type OrderCardProps = {
   order: IOrder
 }
 
 const OrderCard = ({ order }: OrderCardProps) => {
+  const router = useRouter()
   const getStatusStyles = (status: OrderStatus) => {
     switch (order.status) {
       case OrderStatus.PENDING:
@@ -67,17 +70,19 @@ const OrderCard = ({ order }: OrderCardProps) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`px-3 py-1 text-xs border font-semibold rounded-full
+          {order.status !== OrderStatus.DELIVERED && (
+            <span
+              className={`px-3 py-1 text-xs border font-semibold rounded-full
           ${
             order.IsPaid
               ? 'bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700'
               : 'bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-700'
           }
         `}
-          >
-            {order.IsPaid ? 'Paid' : 'Unpaid'}
-          </span>
+            >
+              {order.IsPaid ? 'Paid' : 'Unpaid'}
+            </span>
+          )}
 
           <span
             className={`px-3 py-1 text-xs border font-semibold rounded-full
@@ -103,6 +108,31 @@ const OrderCard = ({ order }: OrderCardProps) => {
             </div>
           )}
         </div>
+        {order.assignedDeliveryBoy && order.status !== OrderStatus.DELIVERED && (
+          <>
+            <div className=" bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm text-gray-700 ">
+                <UserCheck className="size-4 text-blue-600 dark:text-blue-400" />
+                <div className="font-semibold space-y-1 text-gray-800 ">
+                  <p className="text-gray-600 text-xs">
+                    Assigned : <span className="">{order.assignedDeliveryBoy.name}</span>
+                  </p>
+                  <p className="text-gray-600 text-xs">📞 {order.assignedDeliveryBoy.mobile}</p>
+                </div>
+              </div>
+              <Button variant={'outline'}>
+                <a href={`tel:${order.assignedDeliveryBoy.mobile}`}>Call</a>
+              </Button>
+            </div>
+            <Button
+              onClick={() => router.push('/user/track-order/' + order._id.toString())}
+              className="h-10 cursor-pointer w-full  "
+              variant="default"
+            >
+              <Truck /> Track Your Order
+            </Button>
+          </>
+        )}
 
         <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 text-sm">
           <MapPin className="size-4 text-yellow-600 dark:text-yellow-400" />
@@ -122,7 +152,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
               </span>
             </AccordionTrigger>
 
-            <AccordionContent>
+            <AccordionContent className="space-y-2">
               {order?.items.map((item: IOrderItem) => (
                 <div
                   key={item?.grocery?._id?.toString()}
